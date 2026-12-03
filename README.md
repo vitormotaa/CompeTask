@@ -4,7 +4,7 @@
 
 Projeto prático desenvolvido na UFCI-MG.
 
-- 🎥 Vídeo de apresentação: _[adicionar link]_
+- 🎥 Vídeo de apresentação: https://www.youtube.com/watch?v=CObVgiK-ZSQ
 - 📊 Slides de apresentação: https://canva.link/lmyxgekoowunc6t
 - 📄 Documentação do projeto: https://docs.google.com/document/d/1Veavn-dIjW4U5Rd2aH3Iv_9yHVS68Fi1xd-SU-uw-Wk/edit?usp=sharing
 
