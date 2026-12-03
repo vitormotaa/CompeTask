@@ -2,14 +2,16 @@
 
 **Aplicativo de gestão de tarefas com comunidades, check-ins, ranking e lembretes**
 
-Projeto prático desenvolvido no CEFET-MG.
+Projeto prático desenvolvido na UFCI-MG.
 
-- 🎥 Vídeo de apresentação: _[adicionar link]_
-- 📊 Slides de apresentação: _[adicionar link]_
-- 📄 Documentação do projeto: _[adicionar link]_
-- 🌐 API em produção: https://competask.onrender.com
+- 🎥 Vídeo de apresentação: https://www.youtube.com/watch?v=CObVgiK-ZSQ
+- 📊 Slides de apresentação: https://canva.link/lmyxgekoowunc6t
+- 📄 Documentação do projeto: https://docs.google.com/document/d/1Veavn-dIjW4U5Rd2aH3Iv_9yHVS68Fi1xd-SU-uw-Wk/edit?usp=sharing
 
-**Contatos:** _[e-mail / Instagram / GitHub dos integrantes]_
+**Contatos:** 
+Email: matpereiracamposc@gmail.com e vitormotaazevedo@gmail.com
+Instagram: @mateus_camposc e @vitoor_.o
+GitHub: @MateusPereiraCamposCarvalho e @vitormotaa
 
 ---
 
@@ -160,7 +162,6 @@ Todos sob o prefixo `/api/v1`. Exceto login, cadastro, renovação/saída de ses
 | **Notificações** (`/notificacoes`) | `GET /` · `PATCH /{id}/lida` · `POST /dispositivos` · `DELETE /dispositivos` |
 
 - **WebSocket (chat):** endpoint `/ws-chat`, destinos de aplicação com prefixo `/app` e tópicos com prefixo `/topico`.
-- A coleção de requisições para testar a API no [Insomnia](https://insomnia.rest/) está em [`competask_insomnia.yaml`](competask_insomnia.yaml).
 
 ## 🔐 Segurança do Sistema
 
@@ -197,125 +198,36 @@ CompeTask/
         └── components/              # Componentes reutilizáveis
 ```
 
-## ▶️ Como Executar o Projeto
+## ▶️ Como Executar
 
-### 📋 Pré-requisitos
-
-- Java 21+
-- Node.js (LTS) e npm
-- Ionic CLI (`npm install -g @ionic/cli`)
-- PostgreSQL
-- Conta no [Cloudinary](https://cloudinary.com/) (upload de imagens)
-- Git
-- _(Opcional)_ Android Studio e um projeto no Firebase, para gerar o app Android com push
-
-### 1. Clonar o repositório
+**Pré-requisitos:** Java 21+, Node.js + npm, Ionic CLI (`npm i -g @ionic/cli`), PostgreSQL e uma conta no [Cloudinary](https://cloudinary.com/).
 
 ```bash
+# 1. Clonar
 git clone <url-do-repositorio>
 cd CompeTask
-```
 
-### 2. Banco de dados
+# 2. Banco (as tabelas são criadas automaticamente)
+psql -U postgres -c "CREATE DATABASE pp_bd_competask;"
 
-Crie o banco no PostgreSQL:
-
-```sql
-CREATE DATABASE pp_bd_competask;
-```
-
-As tabelas são criadas automaticamente pelo Hibernate na primeira execução (`ddl-auto: update`).
-
-### 3. Backend
-
-```bash
+# 3. Backend (http://localhost:8080 | Swagger em /docs)
 cd pp_competask_backend/pp_competask
+export CLOUDINARY_CLOUD_NAME=... CLOUDINARY_API_KEY=... CLOUDINARY_API_SECRET=...
+./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run
 
-# defina as variáveis de ambiente (veja a seção abaixo) e execute:
-./mvnw spring-boot:run          # Linux/macOS
-mvnw.cmd spring-boot:run        # Windows
-```
-
-A API sobe em `http://localhost:8080` e a documentação Swagger fica em `http://localhost:8080/docs`.
-
-**Com Docker:**
-
-```bash
-cd pp_competask_backend/pp_competask
-docker build -t competask-backend .
-docker run -p 8080:8080 \
-  -e DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5432/pp_bd_competask \
-  -e DATASOURCE_USER=postgres \
-  -e DATASOURCE_PWD=sua_senha \
-  -e JWT_SECRET=uma-chave-secreta-com-mais-de-32-caracteres \
-  -e CLOUDINARY_CLOUD_NAME=... \
-  -e CLOUDINARY_API_KEY=... \
-  -e CLOUDINARY_API_SECRET=... \
-  competask-backend
-```
-
-### 4. Frontend
-
-```bash
+# 4. Frontend (em outro terminal)
 cd pp_competask_frontend
 npm install
-ionic serve        # ou: npm start
+ionic serve
 ```
 
-> ⚠️ **URL da API:** os serviços do frontend (`src/app/services/*.service.ts`) apontam por padrão para `https://competask.onrender.com`. Para usar o backend local, altere a constante `API_URL` de cada serviço para `http://localhost:8080/api/v1/...` e a constante `WS_URL` em `chat.service.ts` para `ws://localhost:8080/ws-chat/websocket`.
+> ⚠️ O frontend aponta por padrão para `https://studious-lamp-qv964qgqg996h9wrv-8080.app.github.dev/`. Para usar o backend local, troque `API_URL` em `src/app/services/*.service.ts` por `http://localhost:8080/api/v1/...` e `WS_URL` em `chat.service.ts` por `ws://localhost:8080/ws-chat/websocket`.
 
-## 🔑 Variáveis de Ambiente
-
-Configuradas no backend (veja `src/main/resources/application.yaml`):
-
-| Variável | Descrição | Padrão |
-| --- | --- | --- |
-| `DATASOURCE_URL` | URL JDBC do banco | `jdbc:postgresql://localhost:5432/pp_bd_competask` |
-| `DATASOURCE_USER` | Usuário do banco | `postgres` |
-| `DATASOURCE_PWD` | Senha do banco | _(vazio)_ |
-| `DATASOURCE_DRIVER` | Driver JDBC | `org.postgresql.Driver` |
-| `JWT_SECRET` | Chave de assinatura dos tokens (mais de 32 caracteres) | chave de desenvolvimento |
-| `JWT_EXPIRATION` | Validade do token de acesso, em ms | `3600000` (1 hora) |
-| `CLOUDINARY_CLOUD_NAME` | Nome da conta Cloudinary | **obrigatória** |
-| `CLOUDINARY_API_KEY` | Chave da API Cloudinary | **obrigatória** |
-| `CLOUDINARY_API_SECRET` | Segredo da API Cloudinary | **obrigatória** |
-| `GOOGLE_APPLICATION_CREDENTIALS` | Caminho do JSON da conta de serviço do Firebase (push) | necessária para o push |
-| `TZ` | Fuso horário do servidor, usado no processamento dos lembretes (ex.: `America/Sao_Paulo`) | fuso do servidor |
-
-> 🔒 **Nunca versione** a chave da conta de serviço do Firebase, o `.env` ou qualquer segredo.
-
-## 📱 Gerando o App Android
-
-1. Cadastre o pacote Android `io.ionic.starter` em um projeto Firebase e salve o `google-services.json` em `pp_competask_frontend/android/app/`.
-2. Configure `GOOGLE_APPLICATION_CREDENTIALS` no backend com o caminho da chave privada da conta de serviço.
-3. Gere o build e sincronize com o Capacitor:
-
-```bash
-cd pp_competask_frontend
-npm run build
-npx cap sync android
-npx cap open android      # abre o Android Studio para gerar o APK
-```
-
-4. No aparelho, faça login e permita as notificações para registrar o dispositivo.
-
-Observações sobre os lembretes: o agendamento local funciona offline, mas mudanças feitas em outro aparelho só aparecem após o app ser aberto e sincronizado. O Android pode atrasar notificações conforme as configurações de bateria e alarmes.
-
-## 🧪 Testes
-
-```bash
-# Backend
-cd pp_competask_backend/pp_competask
-./mvnw test        # o teste de contexto exige o PostgreSQL em execução
-
-# Frontend
-cd pp_competask_frontend
-npm test
-```
+**Variáveis opcionais:** `DATASOURCE_URL`, `DATASOURCE_USER`, `DATASOURCE_PWD`, `JWT_SECRET`. Os padrões em `application.yaml` funcionam para desenvolvimento local.
 
 ## 🎓 Contexto Acadêmico
 
-O CompeTask foi desenvolvido como projeto prático no **CEFET-MG**, integrando conhecimentos de:
+O CompeTask foi desenvolvido como projeto prático na **UFCI-MG**, integrando conhecimentos de:
 
 - Programação Orientada a Objetos
 - Desenvolvimento Web e Mobile
@@ -326,6 +238,6 @@ O CompeTask foi desenvolvido como projeto prático no **CEFET-MG**, integrando c
 
 ## 👨‍💻 Autores
 
-_[Nome do integrante 1]_ · _[Nome do integrante 2]_
-Técnico em Desenvolvimento de Sistemas — CEFET-MG
-_[Campus]_
+Mateus Pereira Campos Carvalho · Vitor Mota Azevedo
+Técnico em Desenvolvimento de Sistemas — UFCI-MG
+Campus Timóteo
