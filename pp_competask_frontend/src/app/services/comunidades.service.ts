@@ -108,6 +108,14 @@ export class ComunidadesService {
     );
   }
 
+  atualizarFoto(id: number, arquivo: File): Observable<ComunidadeModel> {
+    const formData = new FormData();
+    formData.append('arquivo', arquivo);
+    return this.http.patch<any>(`${this.API_URL}/foto/${id}`, formData).pipe(
+      map((resultado) => this.converterParaModelo(resultado))
+    );
+  }
+
   excluir(id: string): Observable<void> {
     return this.http.delete<void>(`${this.API_URL}/${id}`).pipe(tap(() => this.lembreteEventos.notificar({ comunidadeId: id })));
   }

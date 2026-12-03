@@ -7,7 +7,8 @@ import { Capacitor } from '@capacitor/core';
 import { Camera, CameraDirection, CameraResultType, CameraSource } from '@capacitor/camera';
 import { ActionSheetController, IonButton, IonContent, IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { forkJoin } from 'rxjs';
+import { forkJoin, from } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 import {
   addOutline,
   arrowBackOutline,
@@ -37,6 +38,7 @@ export class NovaComunidadePage implements OnInit {
   salvando = false;
   codigoAcesso = '';
   senhaAcesso = '';
+  private fotoOriginal = '';
   form: FormGroup;
 
   @ViewChild('fileInput') fileInput?: ElementRef<HTMLInputElement>;
@@ -120,17 +122,25 @@ export class NovaComunidadePage implements OnInit {
     this.salvando = true;
     this.mensagemAcao = '';
 
+    const foto = String(this.form.value.foto || '');
     const payload = {
       nome: this.form.value.nome,
       descricao: this.form.value.descricao || '',
       acesso: this.form.value.acesso,
-      foto: this.form.value.foto || '',
+      foto: foto.startsWith('data:image/') ? this.fotoOriginal : foto,
       idUsuarioCriador: Number(usuarioAtual.id),
     };
 
-    const requisicao = this.comunidadeId
+    const salvarComunidade = this.comunidadeId
       ? this.comunidadesService.atualizar(this.comunidadeId, payload)
       : this.comunidadesService.inserir(payload);
+    const requisicao = foto.startsWith('data:image/')
+      ? from(this.converterFotoParaArquivo(foto)).pipe(
+        switchMap((arquivo) => salvarComunidade.pipe(
+          switchMap((comunidade) => this.comunidadesService.atualizarFoto(comunidade.idComunidade, arquivo))
+        ))
+      )
+      : salvarComunidade;
 
     requisicao.subscribe({
       next: (comunidade) => {
@@ -323,6 +333,43 @@ export class NovaComunidadePage implements OnInit {
     input.value = '';
   }
 
+  private async converterFotoParaArquivo(foto: string): Promise<File> {
+    const imagem = new Image();
+    await new Promise<void>((resolve, reject) => {
+      imagem.onload = () => resolve();
+      imagem.onerror = () => reject(new Error('Não foi possível processar a imagem.'));
+      imagem.src = foto;
+    });
+
+    const lado = Math.min(imagem.naturalWidth, imagem.naturalHeight, 512);
+    const canvas = document.createElement('canvas');
+    canvas.width = lado;
+    canvas.height = lado;
+    const contexto = canvas.getContext('2d');
+    if (!contexto) {
+      throw new Error('Não foi possível processar a imagem.');
+    }
+
+    const corte = Math.min(imagem.naturalWidth, imagem.naturalHeight);
+    contexto.drawImage(
+      imagem,
+      (imagem.naturalWidth - corte) / 2,
+      (imagem.naturalHeight - corte) / 2,
+      corte,
+      corte,
+      0,
+      0,
+      lado,
+      lado,
+    );
+
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+    if (!blob) {
+      throw new Error('Não foi possível processar a imagem.');
+    }
+    return new File([blob], 'comunidade.jpg', { type: 'image/jpeg' });
+  }
+
   private carregarComunidade(): void {
     const usuarioAtual = this.usuarioService.obterUsuarioSessao();
 
@@ -340,7 +387,8 @@ export class NovaComunidadePage implements OnInit {
           return;
         }
 
-        this.fotoPreview = comunidade.foto || null;
+        this.fotoOriginal = comunidade.foto || '';
+        this.fotoPreview = this.fotoOriginal || null;
         this.form.patchValue({
           nome: comunidade.nome,
           descricao: comunidade.descricao,
