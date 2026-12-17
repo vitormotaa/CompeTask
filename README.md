@@ -131,14 +131,11 @@ API Spring Boot ──► PostgreSQL
 - Java 21
 - Spring Boot 3.5
 - Spring Web, Spring Validation
-- Spring Data JPA + Hibernate
 - Spring Security + JWT (jjwt)
 - Spring WebSocket (STOMP)
-- PostgreSQL (driver MySQL também disponível no `pom.xml`)
+- PostgreSQL
 - Cloudinary (armazenamento de imagens)
 - Firebase Admin SDK (push)
-- springdoc-openapi (Swagger UI)
-- Lombok, Maven (wrapper incluído)
 - Docker
 
 ### 🔜 Frontend
@@ -146,8 +143,6 @@ API Spring Boot ──► PostgreSQL
 - TypeScript
 - Capacitor 8 (Android): Câmera, Notificações Locais, Push Notifications, Haptics, Keyboard, Status Bar
 - STOMP.js + SockJS (chat em tempo real)
-- RxJS
-- SCSS
 
 ## 📡 Principais Endpoints da API
 
